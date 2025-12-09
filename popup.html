@@ -14,59 +14,150 @@
         <span class="logo-icon">📕</span>
         <h1>小红书笔记提取器</h1>
       </div>
-      <p class="subtitle">提取首页笔记列表信息</p>
+      <p class="subtitle" id="subtitle">提取首页笔记列表信息</p>
     </header>
 
     <!-- 状态栏 -->
     <div class="status-bar">
       <span class="status-indicator" id="statusIndicator"></span>
       <span class="status-text" id="statusText">准备就绪</span>
+      <span class="page-type-badge" id="pageTypeBadge">首页</span>
     </div>
 
-    <!-- 操作按钮 -->
-    <div class="actions">
-      <button class="btn btn-primary" id="extractBtn">
-        <span class="btn-icon">🔍</span>
-        提取笔记
-      </button>
-      <button class="btn btn-secondary" id="scrollExtractBtn">
-        <span class="btn-icon">📜</span>
-        滚动加载更多
-      </button>
-      <button class="btn btn-outline" id="exportBtn" disabled>
-        <span class="btn-icon">📤</span>
-        导出 JSON
-      </button>
-      <button class="btn btn-outline" id="exportCsvBtn" disabled>
-        <span class="btn-icon">📊</span>
-        导出 CSV
-      </button>
+    <!-- ========== 首页模式 ========== -->
+    <div id="feedMode">
+      <!-- 操作按钮 -->
+      <div class="actions">
+        <button class="btn btn-primary" id="extractBtn">
+          <span class="btn-icon">🔍</span>
+          提取笔记
+        </button>
+        <button class="btn btn-secondary" id="scrollExtractBtn">
+          <span class="btn-icon">📜</span>
+          滚动加载更多
+        </button>
+        <button class="btn btn-outline" id="exportBtn" disabled>
+          <span class="btn-icon">📤</span>
+          导出 JSON
+        </button>
+        <button class="btn btn-outline" id="exportCsvBtn" disabled>
+          <span class="btn-icon">📊</span>
+          导出 CSV
+        </button>
+      </div>
+
+      <!-- 统计信息 -->
+      <div class="stats" id="stats" style="display: none;">
+        <div class="stat-item">
+          <span class="stat-value" id="noteCount">0</span>
+          <span class="stat-label">笔记总数</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="videoCount">0</span>
+          <span class="stat-label">视频笔记</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="imageCount">0</span>
+          <span class="stat-label">图文笔记</span>
+        </div>
+      </div>
+
+      <!-- 笔记列表 -->
+      <div class="notes-container" id="notesContainer">
+        <div class="empty-state" id="emptyState">
+          <span class="empty-icon">📝</span>
+          <p>暂无笔记数据</p>
+          <p class="empty-hint">请打开小红书首页后点击"提取笔记"</p>
+        </div>
+        <div class="notes-list" id="notesList"></div>
+      </div>
     </div>
 
-    <!-- 统计信息 -->
-    <div class="stats" id="stats" style="display: none;">
-      <div class="stat-item">
-        <span class="stat-value" id="noteCount">0</span>
-        <span class="stat-label">笔记总数</span>
+    <!-- ========== 详情页模式 ========== -->
+    <div id="detailMode" style="display: none;">
+      <!-- 设置栏 -->
+      <div class="settings-bar">
+        <label class="setting-item" title="超过此时间将停止滚动并开始展开回复">
+          <span>⏱️ 最大翻阅(秒):</span>
+          <input type="number" id="maxScrollTime" value="60" min="5" max="600">
+        </label>
       </div>
-      <div class="stat-item">
-        <span class="stat-value" id="videoCount">0</span>
-        <span class="stat-label">视频笔记</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-value" id="imageCount">0</span>
-        <span class="stat-label">图文笔记</span>
-      </div>
-    </div>
 
-    <!-- 笔记列表 -->
-    <div class="notes-container" id="notesContainer">
-      <div class="empty-state" id="emptyState">
-        <span class="empty-icon">📝</span>
-        <p>暂无笔记数据</p>
-        <p class="empty-hint">请打开小红书首页后点击"提取笔记"</p>
+      <!-- 详情页操作按钮 -->
+      <div class="actions">
+        <button class="btn btn-primary" id="extractDetailBtn">
+          <span class="btn-icon">📖</span>
+          提取详情
+        </button>
+        <button class="btn btn-secondary" id="loadAllCommentsBtn">
+          <span class="btn-icon">⏬</span>
+          加载全部
+        </button>
+        <button class="btn btn-secondary" id="refreshCommentsBtn">
+          <span class="btn-icon">💬</span>
+          刷新评论
+        </button>
+        <button class="btn btn-outline" id="exportDetailBtn" disabled>
+          <span class="btn-icon">📤</span>
+          导出 JSON
+        </button>
+        <button class="btn btn-outline" id="exportDetailCsvBtn" disabled>
+          <span class="btn-icon">📊</span>
+          导出 CSV
+        </button>
       </div>
-      <div class="notes-list" id="notesList"></div>
+
+      <!-- 详情页统计 -->
+      <div class="stats detail-stats" id="detailStats" style="display: none;">
+        <div class="stat-item">
+          <span class="stat-value" id="detailLikeCount">0</span>
+          <span class="stat-label">❤️ 点赞</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="detailCollectCount">0</span>
+          <span class="stat-label">⭐ 收藏</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="detailCommentCount">0</span>
+          <span class="stat-label">💬 评论</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="detailShareCount">0</span>
+          <span class="stat-label">🔗 分享</span>
+        </div>
+      </div>
+
+      <!-- 笔记详情内容 -->
+      <div class="detail-container" id="detailContainer">
+        <div class="empty-state" id="detailEmptyState">
+          <span class="empty-icon">📖</span>
+          <p>暂无详情数据</p>
+          <p class="empty-hint">点击"提取详情"获取笔记完整信息</p>
+        </div>
+        
+        <!-- 笔记信息卡片 -->
+        <div class="detail-card" id="detailCard" style="display: none;">
+          <div class="detail-header">
+            <h3 class="detail-title" id="detailTitle"></h3>
+            <span class="detail-type" id="detailType"></span>
+          </div>
+          <div class="detail-author" id="detailAuthor">
+            <span class="author-avatar"></span>
+            <span class="author-name"></span>
+          </div>
+          <div class="detail-desc" id="detailDesc"></div>
+          <div class="detail-tags" id="detailTags"></div>
+          <div class="detail-meta" id="detailMeta"></div>
+        </div>
+
+        <!-- 评论区域 -->
+        <div class="comments-section" id="commentsSection" style="display: none;">
+          <div class="comments-header">
+            <h4>💬 评论 (<span id="commentsCount">0</span>)</h4>
+          </div>
+          <div class="comments-list" id="commentsList"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 底部信息 -->
