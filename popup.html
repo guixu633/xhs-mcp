@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小红书笔记提取器</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">📕</span>
+        <h1>小红书笔记提取器</h1>
+      </div>
+      <p class="subtitle">提取首页笔记列表信息</p>
+    </header>
+
+    <!-- 状态栏 -->
+    <div class="status-bar">
+      <span class="status-indicator" id="statusIndicator"></span>
+      <span class="status-text" id="statusText">准备就绪</span>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="actions">
+      <button class="btn btn-primary" id="extractBtn">
+        <span class="btn-icon">🔍</span>
+        提取笔记
+      </button>
+      <button class="btn btn-secondary" id="scrollExtractBtn">
+        <span class="btn-icon">📜</span>
+        滚动加载更多
+      </button>
+      <button class="btn btn-outline" id="exportBtn" disabled>
+        <span class="btn-icon">📤</span>
+        导出 JSON
+      </button>
+      <button class="btn btn-outline" id="exportCsvBtn" disabled>
+        <span class="btn-icon">📊</span>
+        导出 CSV
+      </button>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="stats" id="stats" style="display: none;">
+      <div class="stat-item">
+        <span class="stat-value" id="noteCount">0</span>
+        <span class="stat-label">笔记总数</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="videoCount">0</span>
+        <span class="stat-label">视频笔记</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="imageCount">0</span>
+        <span class="stat-label">图文笔记</span>
+      </div>
+    </div>
+
+    <!-- 笔记列表 -->
+    <div class="notes-container" id="notesContainer">
+      <div class="empty-state" id="emptyState">
+        <span class="empty-icon">📝</span>
+        <p>暂无笔记数据</p>
+        <p class="empty-hint">请打开小红书首页后点击"提取笔记"</p>
+      </div>
+      <div class="notes-list" id="notesList"></div>
+    </div>
+
+    <!-- 底部信息 -->
+    <footer class="footer">
+      <p>提取时间: <span id="extractTime">-</span></p>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
+
