@@ -101,3 +101,5 @@ zip -r xiaohongshu-extractor.zip plugin/ -x "*.git*" -x "*.DS_Store"
 
 3. **自动更新**：只有通过 Chrome Web Store 发布的扩展才能自动更新
 
+
+

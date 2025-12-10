@@ -1,0 +1,17 @@
+{
+  "name": "xiaohongshu-mcp-server",
+  "version": "1.0.0",
+  "description": "小红书数据提取 MCP Server",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "puppeteer": "^23.0.0"
+  },
+  "keywords": ["mcp", "xiaohongshu", "automation"],
+  "license": "MIT"
+}

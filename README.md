@@ -1,102 +1,139 @@
-# 小红书笔记提取器 Chrome 扩展
+# 小红书数据提取工具集
 
-📕 一个用于提取小红书首页笔记列表信息的 Chrome 浏览器扩展。
+📕 一套用于提取小红书数据的工具，包含 Chrome 浏览器扩展和 MCP Server。
 
-## ✨ 功能特性
-
-- 🔍 **一键提取**: 快速提取小红书首页显示的所有笔记信息
-- 📜 **滚动加载**: 自动滚动页面以加载更多笔记
-- 📤 **数据导出**: 支持导出为 JSON 和 CSV 格式
-- 📊 **统计展示**: 显示笔记总数、视频/图文数量统计
-- 🎨 **精美界面**: 现代化的 UI 设计，与小红书风格一致
-
-## 📦 提取的信息
-
-每条笔记包含以下信息：
-- 笔记 ID
-- 标题
-- 封面图片 URL
-- 作者名称和头像
-- 点赞数
-- 笔记链接
-- 笔记类型（视频/图文）
-- 提取时间
-
-## 🚀 安装方法
-
-### 方法一：开发者模式安装
-
-1. 下载或克隆此项目到本地
-2. 打开 Chrome 浏览器，进入 `chrome://extensions/`
-3. 开启右上角的 **开发者模式**
-4. 点击 **加载已解压的扩展程序**
-5. 选择项目文件夹（包含 `manifest.json` 的目录）
-
-### 安装完成！
-
-扩展图标会出现在 Chrome 工具栏中。
-
-## 📖 使用方法
-
-1. 打开 [小红书网站](https://www.xiaohongshu.com/)
-2. 点击浏览器工具栏中的扩展图标
-3. 在弹出窗口中点击 **提取笔记** 按钮
-4. 等待提取完成，笔记列表会显示在窗口中
-5. 可选：点击 **滚动加载更多** 获取更多笔记
-6. 使用 **导出 JSON** 或 **导出 CSV** 保存数据
-
-## 📁 项目结构
+## 📦 项目结构
 
 ```
 plugin/
-├── manifest.json      # 扩展配置文件
-├── content.js         # 内容脚本（注入到小红书页面）
-├── content.css        # 内容脚本样式
-├── background.js      # 后台服务脚本
-├── popup.html         # 弹出界面 HTML
-├── popup.js           # 弹出界面脚本
-├── popup.css          # 弹出界面样式
-├── icons/             # 图标文件夹
-│   ├── icon16.svg
-│   ├── icon48.svg
-│   └── icon128.svg
-└── README.md          # 说明文档
+├── README.md                 # 项目总览（本文件）
+├── docs/                     # 文档
+│   ├── mcp_basics_and_server_guide.md    # MCP 协议与 Server 构建指南
+│   ├── mcp_exploration_log.md            # MCP 自动化探索日志
+│   ├── browser_extension_architecture.md # 浏览器插件架构解析
+│   └── ...
+│
+├── extension/                # Chrome 浏览器扩展
+│   ├── core.js               # 🔑 核心解析逻辑（共享）
+│   ├── manifest.json         # 扩展配置
+│   ├── content.js            # 内容脚本
+│   ├── popup.html/js/css     # 弹出界面
+│   └── ...
+│
+└── mcp-server/               # MCP Server（Agent 自动化）
+    ├── package.json
+    ├── index.js              # Server 入口
+    └── ...
 ```
+
+## 🎯 两种使用模式
+
+| 模式 | 适用场景 | 交互方式 |
+|------|---------|---------|
+| **Chrome 扩展** | 人工操作、临时提取、可视化预览 | 点击图标 → 点击按钮 → 下载 |
+| **MCP Server** | Agent 自动化、批量采集、流程固化 | AI Agent 调用 → 数据写入文件 |
+
+---
+
+## 🧩 Chrome 扩展 (`extension/`)
+
+### ✨ 功能特性
+
+- 🔍 **一键提取**: 快速提取小红书首页/详情页数据
+- 📜 **滚动加载**: 自动滚动页面以加载更多笔记
+- 💬 **评论提取**: 支持提取笔记评论（含楼中楼）
+- 📤 **数据导出**: 支持导出为 JSON 和 CSV 格式
+- 📊 **统计展示**: 显示笔记总数、视频/图文数量统计
+
+### 🚀 安装方法
+
+1. 打开 Chrome 浏览器，进入 `chrome://extensions/`
+2. 开启右上角的 **开发者模式**
+3. 点击 **加载已解压的扩展程序**
+4. 选择 `extension/` 文件夹
+
+### 📖 使用方法
+
+1. 打开 [小红书网站](https://www.xiaohongshu.com/)
+2. 点击浏览器工具栏中的扩展图标
+3. 点击 **提取笔记** 按钮
+4. 使用 **导出 JSON** 保存数据
+
+---
+
+## 🤖 MCP Server (`mcp-server/`)
+
+### ✨ 功能特性
+
+- 🔧 **标准 MCP 协议**: 可被 Cursor、Claude Desktop 等客户端调用
+- 🌐 **浏览器控制**: 自动打开页面、滚动、提取数据
+- 💾 **文件存储**: 数据直接写入文件，避免占用 AI 上下文
+- 🔄 **登录态复用**: 首次手动登录后，后续自动复用
+
+### 提供的 Tools
+
+| Tool | 描述 |
+|------|------|
+| `fetch_homepage_notes` | 获取首页笔记列表 |
+| `fetch_note_detail` | 获取指定笔记详情 |
+| `read_results` | 按行读取已提取的数据 |
+| `get_status` | 获取 Server 状态 |
+
+### 🚀 安装与配置
+
+```bash
+cd mcp-server
+npm install
+```
+
+**注册到 Cursor** (`~/.cursor/mcp.json`):
+```json
+{
+  "mcpServers": {
+    "xiaohongshu": {
+      "command": "node",
+      "args": ["/path/to/plugin/mcp-server/index.js"]
+    }
+  }
+}
+```
+
+---
+
+## 🔑 核心模块 (`extension/core.js`)
+
+独立的数据解析逻辑，被扩展和 MCP Server 共用：
+
+```javascript
+const XHSCore = require('../extension/core.js');
+
+// 解析笔记列表
+const notes = XHSCore.parseNotesFromFeeds(feedData);
+
+// 解析笔记详情
+const detail = XHSCore.parseNoteDetail(noteId, noteDetailMap);
+
+// 解析评论
+const comments = XHSCore.parseCommentsFromState(commentsArray);
+```
+
+---
+
+## 📚 文档
+
+- [MCP 协议与 Server 构建指南](docs/mcp_basics_and_server_guide.md)
+- [MCP 自动化探索日志](docs/mcp_exploration_log.md)
+- [浏览器插件架构解析](docs/browser_extension_architecture.md)
+- [无头浏览器与反爬对抗](docs/headless_automation_and_antiscraping.md)
+
+---
 
 ## ⚠️ 注意事项
 
-1. **页面结构变化**: 小红书可能会更新其网页结构，如果提取失败，可能需要更新 `content.js` 中的选择器
-2. **登录状态**: 建议在登录状态下使用，可能会获取到更多内容
-3. **仅供学习**: 本工具仅供学习和研究使用，请遵守小红书的使用条款
-
-## 🔧 开发调试
-
-### 查看日志
-
-1. 右键点击扩展图标 -> 检查弹出式内容（查看 popup 日志）
-2. 在小红书页面按 F12 打开开发者工具（查看 content script 日志）
-3. 在扩展管理页面点击 "Service Worker" 链接（查看 background 日志）
-
-### 手动提取
-
-在小红书页面的控制台中输入：
-```javascript
-extractXHSNotes()
-```
-
-## 📝 更新日志
-
-### v1.0.0
-- 初始版本发布
-- 支持首页笔记提取
-- 支持 JSON/CSV 导出
-- 支持滚动加载更多
+1. **仅供学习**: 本工具仅供学习和研究使用，请遵守小红书的使用条款
+2. **登录状态**: 建议在登录状态下使用
+3. **频率控制**: 避免高频请求，防止账号风控
 
 ## 📄 许可证
 
 MIT License
-
----
-
-如有问题或建议，欢迎提交 Issue！
-

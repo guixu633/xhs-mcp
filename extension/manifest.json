@@ -31,7 +31,7 @@
         "https://www.xiaohongshu.com/*",
         "https://xiaohongshu.com/*"
       ],
-      "js": ["content.js"],
+      "js": ["core.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle"
     }
