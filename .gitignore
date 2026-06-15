@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Output data (extracted notes, etc.)
+output/
+*.jsonl
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# npm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+
+# Chrome extension build (if any)
+*.crx
+*.pem
+
+# Temporary files
+*.tmp
+*.temp
+.cache/

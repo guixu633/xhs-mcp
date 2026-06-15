@@ -184,5 +184,66 @@ schedule.every().day.at("09:00").do(auto_extract_notes)
 - 完成所有任务后，关闭 MCP 的 Chrome 窗口。
 - 如有需要，使用 `pkill "Google Chrome"` 清理所有残留进程。
 
+## 7. Chrome DevTools MCP evaluate_script 返回格式
+
+### 发现
+
+Chrome DevTools MCP 的 `evaluate_script` 工具返回的**不是纯 JSON**，而是 **Markdown 格式的文本**。
+
+### 返回格式示例
+
+```json
+{
+  "content": [{
+    "type": "text",
+    "text": "# evaluate_script response\nScript ran on page and returned:\n```json\n\"{\\\"loggedIn\\\":true,\\\"reason\\\":\\\"检测到用户信息元素\\\"}\"\n```"
+  }]
+}
+```
+
+### 解析策略
+
+1. **提取 Markdown 中的 JSON**：
+   ```javascript
+   const jsonMatch = resultText.match(/```json\s*([\s\S]*?)\s*```/);
+   if (jsonMatch) {
+     jsonText = jsonMatch[1].trim();
+   }
+   ```
+
+2. **处理双重转义**：
+   - 脚本返回 `JSON.stringify(status)`（已经是 JSON 字符串）
+   - Chrome MCP 又把它包装成 Markdown，并再次转义
+   - 需要解析两次：`JSON.parse(JSON.parse(jsonText))`
+
+3. **最佳实践**：
+   - 脚本直接返回 JSON 字符串：`return JSON.stringify({ ... })`
+   - 解析时先提取 Markdown 中的内容
+   - 如果解析结果是字符串，再解析一次
+
+### 代码示例
+
+```javascript
+// 脚本返回 JSON 字符串
+const checkScript = `() => {
+  const status = { loggedIn: true, reason: "..." };
+  return JSON.stringify(status);  // 返回字符串
+}`;
+
+// 解析返回
+const result = await callChromeTool("evaluate_script", { function: checkScript });
+const resultText = result.content?.[0]?.text;
+
+// 提取 Markdown 中的 JSON
+const jsonMatch = resultText.match(/```json\s*([\s\S]*?)\s*```/);
+let jsonText = jsonMatch ? jsonMatch[1].trim() : resultText;
+
+// 解析（可能是双重转义）
+let parsed = JSON.parse(jsonText);
+if (typeof parsed === 'string') {
+  parsed = JSON.parse(parsed);  // 再解析一次
+}
+```
+
 ---
-*最后更新: 2025-12-10 (新增：架构思考 - Cursor + MCP 的定位与局限)*
+*最后更新: 2025-12-10 (新增：Chrome MCP evaluate_script 返回格式解析经验)*

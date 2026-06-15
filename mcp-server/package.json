@@ -8,10 +8,8 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.27.0",
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "puppeteer": "^23.0.0"
+    "@modelcontextprotocol/sdk": "^1.0.0"
   },
-  "keywords": ["mcp", "xiaohongshu", "automation"],
+  "keywords": ["mcp", "xiaohongshu"],
   "license": "MIT"
 }
